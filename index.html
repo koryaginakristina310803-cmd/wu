@@ -473,6 +473,16 @@ html[data-theme="marble"]{--bg:#F6F5F8;--bg2:#ECEAF0;--card:#FFFFFF;--c2:#E2DFE8
 .tl-row:last-child{border-bottom:0}
 .tl-row .st2{color:var(--ac2);font-size:.8rem;font-weight:600;white-space:nowrap;padding-top:1px}
 .tl-row .sl{margin-top:4px}
+.sdl{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;font-size:.72rem;font-weight:700;flex:0 0 auto}
+.sdl.sd-R{background:#D86A9B;color:#fff}.sdl.sd-L{background:var(--ac-soft);color:var(--ac2)}
+.sl span.sd-R{background:rgba(216,106,155,.16);color:#B9467A}
+.qx-log+.qx-log{margin-top:6px}
+.ap-title .sdl{width:20px;height:20px;font-size:.66rem;margin-right:4px;vertical-align:1px}
+.lr-row{padding:10px 0;border-top:1px solid var(--bd)}
+.lr-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
+.lr-bar{display:flex;border-radius:10px;overflow:hidden;font-size:.72rem;font-weight:700;height:26px}
+.lr-bar span{display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden;min-width:56px}
+.lr-r{background:#D86A9B;color:#fff}.lr-l{background:var(--ac-soft);color:var(--ac2);justify-content:flex-end}
 .qx{border-bottom:1px solid var(--bd);padding:12px 0}
 .qx:last-child{border-bottom:0}
 .qx-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
@@ -649,7 +659,8 @@ body::after{z-index:-1;background-image:var(--pattern);background-size:var(--pat
     <div class="bars" id="progress-bars"></div>
     <p class="mu" id="progress-caption" style="font-size:.78rem;margin-top:8px">Максимальный вес за тренировку в этом упражнении</p>
   </div>
-  <div class="card" id="meas-card"></div>
+  <div class="card" id="lr-card"></div>
+<div class="card" id="meas-card"></div>
   <div class="card" id="photo-card"></div>
   <div class="card" id="deload-hint" style="display:none;border-color:rgba(var(--ac-rgb),.4)">
     <div style="font-weight:600;color:var(--ac2)">Можно чуть снизить интенсивность</div>
@@ -998,22 +1009,55 @@ function autoFillCycle(daysAhead){
   toast(filled?"Заполнено: "+filled+" дн.":"Уже заполнено");
   return filled;
 }
-function lastWeightFor(type, idx){
+// ---------- Правая / левая ----------
+// Одноногие упражнения записываются отдельно для правой (R) и левой (L) ноги.
+// Порядок подходов в режиме тренировки: П1, Л1, П2, Л2, ...; если в названии
+// «правой +1 подход» — в конце ещё один подход правой.
+function isSided(ex){
+  var n=String((ex&&ex.name)||ex||"");
+  if(/сидя/i.test(n.split("(")[0]))return false;
+  return /зашагив|болгарск|одной ног|кикбэк|отведения в кроссовере|отведения л[её]жа|выпад/i.test(n.split("(")[0]);
+}
+function sideSlots(ex,data){
+  var n=parseSetsCount(exSets(ex,data));
+  if(!isSided(ex))return null;
+  var out=[];for(var i=0;i<n;i++){out.push("R");out.push("L")}
+  if(/правой\s*\+1/i.test(ex.name||""))out.push("R");
+  return out;
+}
+// Последний подход этой ноги: из запомненных весов, а если их нет — из истории.
+function lastSideSet(type,idx,side){
+  var v=S.lastWeights&&S.lastWeights[type+"_"+idx+"_"+side];
+  if(v&&(v.w||v.r))return v;
+  var ks=Object.keys(S.calendar).sort().reverse();
+  for(var i=0;i<ks.length;i++){
+    var d=S.calendar[ks[i]];if(!d||d.type!==type||!d.logs||isSwapped(d,idx))continue;
+    var arr=d.logs[String(idx)]||d.logs[idx]||[];
+    for(var j=arr.length-1;j>=0;j--){var x=arr[j];if(x&&x.s===side&&(x.w||x.r))return {w:x.w||"",r:x.r||""}}
+  }
+  return null;
+}
+function sideName(sd){return sd==="L"?"левая":"правая"}
+function sideShort(sd){return sd==="L"?"Л":"П"}
+function lastWeightFor(type, idx, side){
+  if(side){var v0=lastSideSet(type,idx,side);if(v0&&v0.w)return v0.w}
   var key=type+"_"+idx;
   var v=S.lastWeights&&S.lastWeights[key];
   return (v&&v.w)||"";
 }
-function lastRepsFor(type, idx){
+function lastRepsFor(type, idx, side){
+  if(side){var v0=lastSideSet(type,idx,side);if(v0&&v0.r)return v0.r}
   var key=type+"_"+idx;
   var v=S.lastWeights&&S.lastWeights[key];
   return (v&&v.r)||"";
 }
-function rememberSet(type, idx, w, r){
+function rememberSet(type, idx, w, r, side){
   if(!w&&!r) return;
   if(!S.lastWeights) S.lastWeights={};
   var key=type+"_"+idx;
   var prev=S.lastWeights[key]||{w:"",r:""};
   S.lastWeights[key]={w:w||prev.w,r:r||prev.r};
+  if(side){var k2=key+"_"+side,p2=S.lastWeights[k2]||{w:"",r:""};S.lastWeights[k2]={w:w||p2.w,r:r||p2.r}}
 }
 var woTimer=null, woEndAt=0, woTimerFired=true;
 function vibratePulse(){
@@ -1367,7 +1411,7 @@ function countWorkoutProgress(type, logs){
   var plan=S.plan[type];if(!plan)return {done:0,total:0};
   var total=0,done=0;
   plan.exercises.forEach(function(ex,idx){
-    var n=parseSetsCount(exSets(ex));total+=n;
+    var sl=sideSlots(ex),n=sl?sl.length:parseSetsCount(exSets(ex));total+=n;
     var arr=(logs&&(logs[String(idx)]||logs[idx]))||[];
     for(var i=0;i<n;i++){if(arr[i]&&(arr[i].w||arr[i].r||arr[i].done||arr[i].skipped))done++}
   });
@@ -1401,7 +1445,8 @@ function openWorkout(){
   var h="";
   var activeFound=false;
   plan.exercises.forEach(function(ex,idx){
-    var nSets=parseSetsCount(exSets(ex));
+    var slots=isSwapped(data,idx)?null:sideSlots(ex,data);
+    var nSets=slots?slots.length:parseSetsCount(exSets(ex));
     var logs=S.calendar[ts].logs[String(idx)]||S.calendar[ts].logs[idx]||[];
     var swd=isSwapped(data,idx);
     var lw=swd?"":lastWeightFor(data.type, idx);
@@ -1419,18 +1464,20 @@ function openWorkout(){
       if(isNext)activeFound=true;
       var dimClass=(!hasDone&&!isNext)?" dim":"";
       h+='<div class="ap-row'+(hasDone?" done":"")+(isNext?" active":"")+dimClass+'" id="ap-'+idx+'-'+s+'" data-ex="'+idx+'" data-set="'+s+'">';
-      h+='<div class="ap-head"><div class="ap-title">Подход '+(s+1)+' из '+nSets+'</div><div class="ap-meta">'+(lw?lw+' кг':'цель')+'</div></div>';
+      var sd=slots?slots[s]:"",lwS=sd?lastWeightFor(data.type,idx,sd):lw,lrS=sd?lastRepsFor(data.type,idx,sd):lr;
+      var apT=sd?('<span class="sdl sd-'+sd+'">'+sideShort(sd)+'</span> Подход '+(slots.slice(0,s+1).filter(function(x){return x===sd}).length)+' · '+sideName(sd)+(s===slots.length-1&&sd==="R"&&slots.length%2?' (+1)':'')):('Подход '+(s+1)+' из '+nSets);
+      h+='<div class="ap-head"><div class="ap-title">'+apT+'</div><div class="ap-meta">'+(lwS?lwS+' кг':'цель')+'</div></div>';
       if(hasDone){
         if(done.skipped)h+='<div class="ap-log">Пропущено</div>';
-        else h+='<div class="ap-log">Записано: '+(done.w||"-")+' кг x '+(done.r||"-")+'</div>';
+        else h+='<div class="ap-log">Записано'+(done.s?' ('+sideName(done.s)+')':'')+': '+(done.w||"-")+' кг x '+(done.r||"-")+'</div>';
         h+='<div class="ap-actions"><button type="button" class="btn sec ap-redo" data-ex="'+idx+'" data-set="'+s+'">Переделать</button></div>';
       }else{
         h+='<div class="elog ap-inputs" style="display:none;margin-bottom:8px"><label>Вес и повторы</label>';
-        h+='<input type="number" inputmode="decimal" placeholder="кг" class="wi" aria-label="Вес, кг" value="'+esc(lw)+'"/><span class="x">x</span>';
-        h+='<input type="number" inputmode="numeric" placeholder="раз" class="ri" aria-label="Повторения" value="'+esc(lr)+'"/></div>';
+        h+='<input type="number" inputmode="decimal" placeholder="кг" class="wi" aria-label="Вес, кг" value="'+esc(lwS)+'"/><span class="x">x</span>';
+        h+='<input type="number" inputmode="numeric" placeholder="раз" class="ri" aria-label="Повторения" value="'+esc(lrS)+'"/></div>';
         h+='<div class="ap-actions">';
         h+='<button type="button" class="btn ap-start" data-ex="'+idx+'" data-set="'+s+'">Начать выполнение</button>';
-        h+='<button type="button" class="btn ok ap-finish" data-ex="'+idx+'" data-set="'+s+'" style="display:none">Завершить подход</button>';
+        h+='<button type="button" class="btn ok ap-finish" data-ex="'+idx+'" data-set="'+s+'" data-side="'+sd+'" style="display:none">Завершить подход</button>';
         h+='<button type="button" class="btn sec ap-skip" data-ex="'+idx+'" data-set="'+s+'">Пропустить</button>';
         h+='</div>';
       }
@@ -1485,9 +1532,10 @@ function openWorkout(){
       var arr=S.calendar[ts].logs[key];
       while(arr.length<=set)arr.push(null);
       var swp=isSwapped(S.calendar[ts],ex),prFlag=(!swp&&checkPR(data.type,+ex,w));
-      arr[set]={w:w,r:r,done:true};
+      var sd=b.dataset.side||"";
+      arr[set]=sd?{w:w,r:r,s:sd,done:true}:{w:w,r:r,done:true};
       S.calendar[ts].logs[key]=arr;
-      if(!swp)rememberSet(data.type, ex, w, r);
+      if(!swp)rememberSet(data.type, ex, w, r, sd);
       save();
       var pg=countWorkoutProgress(data.type,S.calendar[ts].logs);
       if(S.autoRest!==false&&pg.done<pg.total)startRestTimer(S.restSec||120);
@@ -1583,9 +1631,16 @@ function rWorkoutTab(){
       var swd=isSwapped(data,idx),lw=swd?"":lastWeightFor(type,idx),lr=swd?"":lastRepsFor(type,idx);
       h+='<div class="qx" data-i="'+idx+'">';
       h+='<div class="qx-h"><div>'+nameHtml(exName(ex,data,idx),idx+1)+(swd?' <span class="sw-badge">замена</span>':'')+'</div><div class="qx-s">'+esc(exSets(ex,data))+'</div></div>';
-      if(lw||lr)h+='<div class="qx-prev">В прошлый раз: '+esc(lw||"-")+' кг × '+esc(lr||"-")+'</div>';
+      var sided=!swd&&isSided(ex);
+      if(sided){
+        var pr0=["R","L"].map(function(sd){var a=lastWeightFor(type,idx,sd),b=lastRepsFor(type,idx,sd);return (a||b)?sideShort(sd)+' '+(a||"-")+'×'+(b||"-"):""}).filter(Boolean);
+        if(pr0.length)h+='<div class="qx-prev">В прошлый раз: '+esc(pr0.join(" · "))+'</div>';
+      }else if(lw||lr)h+='<div class="qx-prev">В прошлый раз: '+esc(lw||"-")+' кг × '+esc(lr||"-")+'</div>';
       h+=exHintsHtml(type,idx,ex,data,ts);
-      h+='<div class="qx-log"><input type="number" inputmode="decimal" placeholder="кг" class="wi" aria-label="Вес, кг" value="'+esc(lw)+'"/><span class="x">×</span><input type="number" inputmode="numeric" placeholder="раз" class="ri" aria-label="Повторения" value="'+esc(lr)+'"/><button type="button" class="lb" data-i="'+idx+'" aria-label="Записать подход">+</button><button type="button" class="qx-undo" data-i="'+idx+'" aria-label="Удалить последний подход" title="Удалить последний подход">↶</button></div>';
+      (sided?["R","L"]:[""]).forEach(function(sd,k){
+        var w0=sd?lastWeightFor(type,idx,sd):lw,r0=sd?lastRepsFor(type,idx,sd):lr;
+        h+='<div class="qx-log">'+(sd?'<span class="sdl sd-'+sd+'" title="'+sideName(sd)+'">'+sideShort(sd)+'</span>':'')+'<input type="number" inputmode="decimal" placeholder="кг" class="wi" aria-label="Вес, кг'+(sd?', '+sideName(sd):'')+'" value="'+esc(w0)+'"/><span class="x">×</span><input type="number" inputmode="numeric" placeholder="раз" class="ri" aria-label="Повторения'+(sd?', '+sideName(sd):'')+'" value="'+esc(r0)+'"/><button type="button" class="lb" data-i="'+idx+'" data-side="'+sd+'" aria-label="Записать подход'+(sd?', '+sideName(sd):'')+'">+</button>'+(k===0?'<button type="button" class="qx-undo" data-i="'+idx+'" aria-label="Удалить последний подход" title="Удалить последний подход">↶</button>':'')+'</div>';
+      });
       h+='<div class="sl" id="wlg'+idx+'">'+logsHtml(logs)+'</div>';
       h+='<details class="qx-more"><summary>ещё ▾</summary>'+swapBtn(ts,type,idx,swd)+'</details>';
       h+='</div>';
@@ -1607,7 +1662,7 @@ function rWorkoutTab(){
   if(g)g.onclick=function(){sw("today")};
   box.querySelectorAll(".qx .lb").forEach(function(btn){
     btn.onclick=function(){
-      var i=btn.dataset.i,row=btn.closest(".qx");
+      var i=btn.dataset.i,row=btn.closest(".qx-log"),sd=btn.dataset.side||"";
       var w=row.querySelector(".wi").value,r=row.querySelector(".ri").value;
       if(!w&&!r)return;
       if(!S.calendar[ts])S.calendar[ts]={type:type,notes:"",done:false,logs:{}};
@@ -1615,8 +1670,8 @@ function rWorkoutTab(){
       if(!S.calendar[ts].logs)S.calendar[ts].logs={};
       if(!S.calendar[ts].logs[i])S.calendar[ts].logs[i]=[];
       var swp=isSwapped(S.calendar[ts],i),prFlag=(!swp&&checkPR(type,+i,w));
-      S.calendar[ts].logs[i].push({w:w,r:r});
-      if(!swp)rememberSet(type,i,w,r);
+      S.calendar[ts].logs[i].push(sd?{w:w,r:r,s:sd}:{w:w,r:r});
+      if(!swp)rememberSet(type,i,w,r,sd);
       save();
       document.getElementById("wlg"+i).innerHTML=logsHtml(S.calendar[ts].logs[i]);
       toast(prFlag?"Новый рекорд: "+fmtKg(numW(w))+" кг!":"Записано");
@@ -1960,8 +2015,45 @@ function renderBackupHint(){
   if(days>=30)txt+=" - можно обновить";
   bh.textContent=txt;
 }
+function e1(x){return x.w>0?x.w*(1+x.r/30):x.r}
+function rLRCard(){
+  var box=document.getElementById("lr-card");if(!box)return;
+  var rows=[];
+  ["1","2","3"].forEach(function(t){
+    ((S.plan[t]&&S.plan[t].exercises)||[]).forEach(function(ex,idx){
+      if(!isSided(ex))return;
+      var ses=exSessions(t,idx).map(function(se){
+        var R=0,L=0,bR=null,bL=null;
+        se.sets.forEach(function(x){var v=e1(x);if(x.s==="R"&&v>R){R=v;bR=x}if(x.s==="L"&&v>L){L=v;bL=x}});
+        return {date:se.date,R:R,L:L,bR:bR,bL:bL};
+      }).filter(function(x){return x.R>0&&x.L>0});
+      rows.push({t:t,ex:ex,ses:ses});
+    });
+  });
+  var h='<div style="font-weight:600;margin-bottom:4px;color:var(--title)">Правая и левая</div>';
+  h+='<p class="mu" style="font-size:.78rem;margin-bottom:10px">Сравниваем лучший подход каждой ноги (вес с учётом повторов). Цель — чтобы правая догнала левую.</p>';
+  var any=rows.some(function(r){return r.ses.length});
+  if(!any){
+    h+='<div class="empty-soft" style="font-size:.84rem">Пока нет данных. В одноногих упражнениях записывай правую (П) и левую (Л) отдельно во вкладке «Тренировка» — тут появится сравнение.</div>';
+    box.innerHTML=h;return;
+  }
+  rows.forEach(function(r){
+    if(!r.ses.length)return;
+    var last=r.ses[r.ses.length-1],first=r.ses[0];
+    var tot=last.R+last.L,pr=Math.round(last.R/tot*100);
+    var diff=Math.round((last.L-last.R)/Math.max(last.L,last.R)*100);
+    var d0=Math.round((first.L-first.R)/Math.max(first.L,first.R)*100);
+    var msg=Math.abs(diff)<=3?"ровно 👌":(diff>0?"правая слабее на "+diff+"%":"правая сильнее на "+(-diff)+"%");
+    var trend=r.ses.length>1?(Math.abs(diff)<Math.abs(d0)?" · было "+Math.abs(d0)+"%, разрыв сокращается ↓":(Math.abs(diff)>Math.abs(d0)?" · было "+Math.abs(d0)+"%, разрыв растёт ↑":"")):"";
+    h+='<div class="lr-row"><div class="lr-h"><span class="xn" style="font-size:.88rem">'+esc(nameParts(r.ex.name).main)+'</span><span class="mu" style="font-size:.72rem">'+esc(tl(r.t))+'</span></div>';
+    h+='<div class="lr-bar"><span class="lr-r" style="width:'+pr+'%">П '+esc(fmtKg(last.bR.w))+'×'+esc(String(last.bR.r))+'</span><span class="lr-l" style="width:'+(100-pr)+'%">Л '+esc(fmtKg(last.bL.w))+'×'+esc(String(last.bL.r))+'</span></div>';
+    h+='<div class="mu" style="font-size:.74rem;margin-top:4px">'+esc(msg+trend)+'</div></div>';
+  });
+  box.innerHTML=h;
+}
 function rStats(){
 rSumCard();
+rLRCard();
 rMeasCard();
 rPhotoCard();
 rAutoBtn();
@@ -2366,7 +2458,7 @@ function nameHtml(n,num){
   return '<span class="xn">'+(num?'<span class="xnum">'+num+'</span>':'')+esc(p.main)+(p.right?' <span class="rp">правой +1</span>':'')+'</span>'+(p.note?'<span class="xs">'+esc(p.note)+'</span>':'');
 }
 function logsHtml(logs){
-  return (logs||[]).filter(function(l){return l&&!l.skipped&&(l.w||l.r)}).map(function(l){return '<span>'+(l.w||"-")+' × '+(l.r||"-")+'</span>'}).join("");
+  return (logs||[]).filter(function(l){return l&&!l.skipped&&(l.w||l.r)}).map(function(l){return '<span'+(l.s?' class="sd-'+l.s+'"':'')+'>'+(l.s?sideShort(l.s)+' ':'')+(l.w||"-")+' × '+(l.r||"-")+'</span>'}).join("");
 }
 function isSwapped(data,idx){return !!(data&&data.swaps&&data.swaps[idx])}
 function dShort(ds){return pd(ds).toLocaleDateString("ru-RU",{day:"numeric",month:"short"})}
@@ -2398,7 +2490,7 @@ function loadExtras(p){
 }
 
 /* ---------- 2. Рекорды и подсказка про вес ---------- */
-function exSessions(type,idx,beforeDate){
+function exSessions(type,idx,beforeDate,side){
   var out=[];
   var exo=((S.plan[type]&&S.plan[type].exercises)||[])[idx],since=(exo&&exo.since)||"";
   Object.keys(S.calendar).sort().forEach(function(date){
@@ -2408,7 +2500,7 @@ function exSessions(type,idx,beforeDate){
     var arr=day.logs[String(idx)]||day.logs[idx];
     if(!arr||!arr.length)return;
     var sets=[];
-    arr.forEach(function(s){if(s&&!s.skipped&&(s.w||s.r))sets.push({w:numW(s.w),r:numW(s.r)})});
+    arr.forEach(function(s){if(s&&!s.skipped&&(s.w||s.r)&&(!side||!s.s||s.s===side))sets.push({w:numW(s.w),r:numW(s.r),s:s.s||""})});
     if(sets.length)out.push({date:date,sets:sets,day:day});
   });
   return out;
@@ -2430,7 +2522,8 @@ function targetReps(ex,day){
 }
 function weightHint(type,idx,ex,todayData,ts){
   if(isSwapped(todayData,idx))return "";
-  var ses=exSessions(type,idx,ts);
+  var exo0=(S.plan[type]&&S.plan[type].exercises||[])[idx];
+  var ses=exSessions(type,idx,ts,(exo0&&isSided(exo0))?"R":"");
   if(ses.length<2)return "";
   var last2=ses.slice(-2),W=null,ok=true;
   last2.forEach(function(s){
