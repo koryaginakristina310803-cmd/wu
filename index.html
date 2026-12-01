@@ -717,7 +717,7 @@ const DP={
 1:{title:"Низ 1",approaches:"12 подходов",exercises:[
 {name:"Зашагивания / болгарские выпады (чередуем по циклам, около отказа 2 повтора)",sets:"3 x 8-10",setsB:"3 x 12-15",mk:["зашагивания","болгарск"]},
 {name:"Жим ногами в растянутой позиции (около отказа 1 повтор)",sets:"2 x 12",setsB:"2 x 8",mk:["жимногами"]},
-{name:"Отведения в кроссовере в сторону, корпус чуть вперёд (в отказ)",sets:"3 x 12-15",setsB:"3 x 20",mk:["отведениявкроссовере"]},
+{name:"Отведения в кроссовере в сторону, корпус чуть вперёд (в отказ · правой +1 подход)",sets:"3 x 12-15",setsB:"3 x 20",mk:["отведениявкроссовере"]},
 {name:"Гиперэкстензия на ягодицы (в отказ)",sets:"2 x 12",setsB:"2 x 8",mk:["гиперэкстензия"]},
 {name:"Сгибания ног (в отказ)",sets:"2 x 12",setsB:"2 x 8",mk:["сгибания"]}
 ]},
@@ -725,14 +725,14 @@ const DP={
 {name:"Жим по одной ноге, стопа выше и шире (около отказа 2 повтора)",sets:"3 x 8",setsB:"3 x 12",mk:["жимпоодной"]},
 {name:"Ягодичный мост с дожимом (в отказ)",sets:"3 x 8",setsB:"3 x 12",mk:["ягодичныймост"]},
 {name:"Отведения сидя, наклонившись вперёд (в отказ)",sets:"3 x 15",setsB:"3 x 10",mk:["отведениясидя"]},
-{name:"Кикбэки с кубика (в отказ)",sets:"2 x 12",setsB:"2 x 8",mk:["кикбэки"]}
+{name:"Кикбэки с кубика (в отказ · правой +1 подход)",sets:"2 x 12",setsB:"2 x 8",mk:["кикбэки"]}
 ]},
 3:{title:"Низ 3",approaches:"12 подходов",exercises:[
 {name:"Румынская тяга (около отказа 2 повтора)",sets:"3 x 10",setsB:"3 x 8",mk:["румынская"]},
 {name:"Мостик (короткая амплитуда - около отказа 1-2 повтора)",sets:"2 x 8",setsB:"2 x 12",mk:["мостик"]},
 {name:"Сгибания (в отказ)",sets:"2 x 10",setsB:"2 x 15",mk:["сгибания"]},
 {name:"Отведения сидя (отклонившись назад - в отказ)",sets:"3 x 12",setsB:"3 x 15",mk:["отведениясидя"]},
-{name:"Отведения лёжа на боку (прямой ногой в отказ, затем согнуть колено и +6-10 повторов)",sets:"2 x 15-20",setsB:"2 x 10-12",mk:["отведениялёжа"]}
+{name:"Отведения лёжа на боку (прямой ногой в отказ, затем согнуть колено и +6-10 повторов · правой +1 подход)",sets:"2 x 15-20",setsB:"2 x 10-12",mk:["отведениялёжа"]}
 ]},
 upper:{title:"Верх B",approaches:"16 подходов",weekly:true,v:2,
 weekNotes:[
@@ -762,7 +762,7 @@ rest:{title:"Отдых",approaches:"",exercises:[]}
 };
 // Версия плана по умолчанию. При смене - сохранённый у пользователя план заменяется
 // на новый (см. migratePlan), а история подходов переносится по совпадающим упражнениям.
-var PLAN_REV=5;
+var PLAN_REV=6;
 // Повторы Плана 2, которые были в версии 4 и заменены (меньше 8 повторов не делаем).
 var OLD_B4={upper:{"подтягивания":"макс / 6-8,макс / 6-8,макс / 6-8,макс / 6-8","тягашироким":"8,6,10,8","тягавхаммере":"8,6,10,8"},upper2:{"тягаверхнего":"x 6-8","тягагоризонтального":"x 6-8"}};
 function oldB4(t,k){var m=OLD_B4[t],r=null;Object.keys(m).forEach(function(p){if(k.indexOf(p)===0)r=m[p]});return r}
@@ -1123,13 +1123,22 @@ function normalizePhases(){
 }
 function migratePlan(){
   if(S.planRev===PLAN_REV&&S.plan.upper2)return;
+  if(S.planRev===5&&S.plan.upper2){
+    // 5 -> 6: напоминание про +1 подход на правую ногу в изолирующих упражнениях на ягодицы.
+    var NOTE=" · правой +1 подход",PFX=["отведениявкроссовере","кикбэки","отведениялёжа"];
+    ["1","2","3"].forEach(function(t){(S.plan[t]&&S.plan[t].exercises||[]).forEach(function(ex){
+      var k=nameKey(ex.name||"");if(!PFX.some(function(p){return k.indexOf(p)===0})||/правой \+1/.test(ex.name))return;
+      ex.name=/\)\s*$/.test(ex.name)?ex.name.replace(/\)\s*$/,NOTE+")"):ex.name+" ("+NOTE.slice(3)+")";
+    })});
+    S.planRev=PLAN_REV;return;
+  }
   if(S.planRev===4&&S.plan.upper2&&S.plan.upper){
     // 4 -> 5: убираем повторы меньше 8 в Плане 2 у верхов, если пользователь их не менял.
     var dk=function(arr){var m={};arr.forEach(function(e){m[nameKey(e.name)]=e});return m};
     var u=dk(DP.upper.exercises),a2=dk(DP.upper2.exercises);
     (S.plan.upper.exercises||[]).forEach(function(ex){var k=nameKey(ex.name),o=oldB4("upper",k);if(o&&u[k]&&(ex.repsB||[]).join(",")===o)ex.repsB=u[k].repsB.slice()});
     (S.plan.upper2.exercises||[]).forEach(function(ex){var k=nameKey(ex.name),o=oldB4("upper2",k);if(o&&a2[k]&&/x\s*6-8\s*$/.test(ex.setsB||""))ex.setsB=String(ex.setsB).replace(/6-8\s*$/,"12-15")});
-    S.planRev=PLAN_REV;return;
+    S.planRev=5;return migratePlan();
   }
   if(S.planRev===3&&S.plan.upper2&&S.plan.upper){
     // 3 -> 4: у верхов появились повторения для Плана 2. Сами планы не трогаем, только дописываем.
@@ -1142,7 +1151,7 @@ function migratePlan(){
       var cnt=(String(ex.sets||"").match(/^\s*(\d+)/)||[])[1],tail=String(d.setsB).replace(/^\s*\d+\s*/,"");
       ex.setsB=cnt?cnt+" "+tail:d.setsB;
     });
-    S.planRev=PLAN_REV;return;
+    S.planRev=4;return migratePlan();
   }
   ["1","2","3","upper2","upper"].forEach(function(t){
     var cur=(S.plan&&S.plan[t]&&S.plan[t].exercises)||[],nw=DP[t].exercises,taken={};
@@ -3481,7 +3490,7 @@ if(restoredAuto)toast("Данные восстановлены из автоко
 
 if("serviceWorker" in navigator){
   window.addEventListener("load",function(){
-    navigator.serviceWorker.register("sw.js").catch(function(){});
+    navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
   });
 }
 </script>
