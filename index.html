@@ -180,6 +180,10 @@ textarea.nt:focus{outline:none;border-color:var(--ac)}
 .ph.d1{background:linear-gradient(135deg,#EDE4F5,#E5D8F0)}.ph.d2{background:linear-gradient(135deg,#DCEEE8,#D0E5DE)}
 .ph.d3{background:linear-gradient(135deg,#F5E6DC,#EDD8CC)}.ph.up{background:linear-gradient(135deg,#DCE6F0,#D0DCEC)}.ph.up2{background:linear-gradient(135deg,#EADFF2,#E0D2EC)}.ph.rs{background:linear-gradient(135deg,#EBE4E0,#E2DAD4)}
 .pb{padding:12px}
+button.ph{width:100%;border:0;cursor:pointer;font-family:var(--font-body);text-align:left;align-items:center}
+.pd:not(.open) .pb{display:none}
+.pchev{display:inline-block;margin-left:6px;transition:transform .15s}
+.pd.open .pchev{transform:rotate(180deg)}
 .ei{background:var(--bg2);border-radius:12px;padding:10px;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
 .ei input{width:100%;background:0;border:0;color:var(--tx);font-size:.9rem;font-family:var(--font-body)}
 .ei .si{width:auto;min-width:4.5em;max-width:8em;text-align:right;color:var(--ac2);font-weight:600;white-space:nowrap;flex-shrink:0}
@@ -358,7 +362,9 @@ textarea.nt:focus{outline:none;border-color:var(--ac)}
 .ni .i::after{content:"";position:absolute;inset:0;background-color:var(--mu);-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
 .ni.on .i::after{background-color:var(--title)}
 .ni.on .i{opacity:1;transform:scale(1.06);width:36px;background-color:var(--nav-pill)}
-.ni .i.ic-today{
+.ni .i.ic-set{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B8957A' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h4M12 17h8'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='10' cy='17' r='2'/%3E%3C/svg%3E")}
+.ni .i.ic-set{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B8957A' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h4M12 17h8'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='10' cy='17' r='2'/%3E%3C/svg%3E")}
+.ic-today{
   --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B8957A' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3c-1.5 2.5-4 4.2-4 7a4 4 0 008 0c0-2.8-2.5-4.5-4-7z'/%3E%3Cpath d='M8.5 14.5c.8 1.2 1.8 2 3.5 2.5 1.7-.5 2.7-1.3 3.5-2.5'/%3E%3Cpath d='M9 17.5c.7.8 1.7 1.3 3 1.5 1.3-.2 2.3-.7 3-1.5'/%3E%3C/svg%3E");
 }
 .ni .i.ic-wo{
@@ -457,6 +463,32 @@ html[data-theme="marble"]{--bg:#F6F5F8;--bg2:#ECEAF0;--card:#FFFFFF;--c2:#E2DFE8
 .rec{display:inline-block;background:var(--ac-soft);color:var(--ac2);border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:600}
 .wh{background:rgba(143,184,154,.18);border:1px solid var(--ok);color:var(--tx);border-radius:12px;padding:8px 10px;font-size:.8rem;line-height:1.4}
 .swap-btn{background:0;border:0;color:var(--mu);font-size:.74rem;text-decoration:underline;cursor:pointer;padding:2px 0 8px;font-family:var(--font-body)}
+.pimg-seg{margin-top:-2px}
+.xn{display:block;font-weight:600;line-height:1.3;color:var(--tx)}
+.xnum{display:inline-block;min-width:1.4em;color:var(--mu);font-weight:600}
+.xs{display:block;font-size:.76rem;font-weight:400;color:var(--mu);line-height:1.35;margin-top:2px}
+.rp{display:inline-block;font-size:.66rem;font-weight:700;color:#fff;background:#D86A9B;border-radius:999px;padding:2px 8px;vertical-align:2px;white-space:nowrap}
+.tl-list{margin-top:4px}
+.tl-row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--bd)}
+.tl-row:last-child{border-bottom:0}
+.tl-row .st2{color:var(--ac2);font-size:.8rem;font-weight:600;white-space:nowrap;padding-top:1px}
+.tl-row .sl{margin-top:4px}
+.qx{border-bottom:1px solid var(--bd);padding:12px 0}
+.qx:last-child{border-bottom:0}
+.qx-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.qx-s{color:var(--ac2);font-size:.82rem;font-weight:700;white-space:nowrap;padding-top:1px}
+.qx-prev{font-size:.74rem;color:var(--mu);margin-top:4px}
+.qx-log{display:flex;gap:6px;align-items:center;margin-top:8px}
+.qx-log input{width:64px;background:var(--bg2);border:1px solid var(--bd);border-radius:10px;color:var(--tx);padding:8px 6px;font-size:.95rem;text-align:center;font-weight:600;font-family:var(--font-body)}
+.qx-log .x{color:var(--mu)}
+.qx-log .lb{padding:8px 14px}
+.qx-log .qx-undo{margin-left:auto;background:0;border:0;color:var(--mu);font-size:1.05rem;cursor:pointer;padding:6px 8px}
+.qx .sl{margin-top:6px}
+.qx .hints{margin:6px 0 0}
+.qx-more{margin-top:4px}
+.qx-more summary{list-style:none;cursor:pointer;font-size:.72rem;color:var(--mu);display:inline-block;padding:2px 0}
+.qx-more summary::-webkit-details-marker{display:none}
+.qx-more[open] summary{margin-bottom:2px}
 .sw-badge{font-size:.62rem;background:var(--ac-soft);color:var(--ac2);border-radius:6px;padding:2px 6px;font-weight:600;vertical-align:middle}
 .swap-md{max-height:86dvh;overflow-y:auto}
 .swap-list{display:flex;flex-direction:column;gap:6px;max-height:34dvh;overflow-y:auto}
@@ -579,35 +611,10 @@ body::after{z-index:-1;background-image:var(--pattern);background-size:var(--pat
     <div style="font-weight:600;margin-bottom:10px;color:var(--title);font-family:var(--font-display);font-size:1.15rem">Тренировочный план</div>
     <div id="phase-card-body"></div>
   </div>
-  <div class="card" id="theme-card" style="margin-bottom:14px">
-    <div style="font-weight:600;margin-bottom:4px;color:var(--title);font-family:var(--font-display);font-size:1.15rem">Оформление</div>
-    <p class="mu" style="font-size:.84rem;margin-bottom:12px">Выбери тему и фон приложения.</p>
-    <div class="th-grid" id="theme-grid"></div>
-  </div>
   <div class="card" id="ctor-card" style="margin-bottom:14px">
     <div style="font-weight:600;margin-bottom:6px;color:var(--title);font-family:var(--font-display);font-size:1.15rem">Конструктор плана</div>
     <p class="mu" style="font-size:.84rem;margin-bottom:10px">Библиотека упражнений: какие мышцы работают и как, подбор замен под оборудование и самочувствие, автосборка дня и баланс нагрузки по мышцам.</p>
     <div class="btn-row"><button type="button" class="btn" data-ft="ctor-open">Открыть конструктор</button></div>
-  </div>
-  <div class="card" id="sched-card" style="margin-bottom:14px">
-    <div style="font-weight:600;margin-bottom:10px;color:var(--title);font-family:var(--font-display);font-size:1.15rem">Расписание</div>
-    <div id="sched-body"></div>
-  </div>
-  <div class="card" id="ics-card" style="margin-bottom:14px">
-    <div style="font-weight:600;margin-bottom:10px;color:var(--title);font-family:var(--font-display);font-size:1.15rem">Напоминания в календаре телефона</div>
-    <div id="ics-card-body"></div>
-  </div>
-  <div class="card" id="cycle-settings" style="margin-bottom:14px">
-    <div style="font-weight:600;margin-bottom:10px;color:var(--title);font-family:var(--font-display);font-size:1.15rem">Длина цикла</div>
-    <p class="mu" style="font-size:.84rem;margin-bottom:12px">Сколько дней в тренировочном цикле (обычно 8).</p>
-    <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap">
-      <button type="button" class="nb" id="cycle-minus" style="width:44px;height:44px;font-size:1.3rem">-</button>
-      <div id="cycle-len-display" style="font-family:var(--font-display);font-size:1.8rem;font-weight:700;color:var(--ac2);min-width:48px;text-align:center">8</div>
-      <button type="button" class="nb" id="cycle-plus" style="width:44px;height:44px;font-size:1.3rem">+</button>
-      <span class="mu" style="font-size:.85rem">дней</span>
-    </div>
-    <button type="button" class="auto-fill" id="auto-fill-cycle">Заполнить календарь по циклу на 2 недели вперёд</button>
-    <p class="mu" style="font-size:.78rem;margin-top:8px">Тренировочные дни распределяются равномерно по всей длине цикла, между ними — дни отдыха.</p>
   </div>
   <div id="plan-grid"></div>
 </div>
@@ -650,7 +657,38 @@ body::after{z-index:-1;background-image:var(--pattern);background-size:var(--pat
   </div>
   <h3 style="margin:16px 0 10px;font-family:var(--font-display);font-size:1.2rem;color:var(--title)">История</h3>
   <div id="log-content"></div>
-  <p class="mu" id="backup-hint" style="text-align:center;font-size:.78rem;margin-top:14px"></p>
+  </div>
+<div id="panel-settings" class="panel">
+<div class="th"><h2>Настройки</h2></div>
+<div class="card" id="sched-card" style="margin-bottom:14px">
+    <div style="font-weight:600;margin-bottom:10px;color:var(--title);font-family:var(--font-display);font-size:1.15rem">Расписание</div>
+    <div id="sched-body"></div>
+  </div>
+  <div class="card" id="ics-card" style="margin-bottom:14px">
+    <div style="font-weight:600;margin-bottom:10px;color:var(--title);font-family:var(--font-display);font-size:1.15rem">Напоминания в календаре телефона</div>
+    <div id="ics-card-body"></div>
+  </div>
+  <div class="card" id="cycle-settings" style="margin-bottom:14px">
+    <div style="font-weight:600;margin-bottom:10px;color:var(--title);font-family:var(--font-display);font-size:1.15rem">Длина цикла</div>
+    <p class="mu" style="font-size:.84rem;margin-bottom:12px">Сколько дней в тренировочном цикле (обычно 8).</p>
+    <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap">
+      <button type="button" class="nb" id="cycle-minus" style="width:44px;height:44px;font-size:1.3rem">-</button>
+      <div id="cycle-len-display" style="font-family:var(--font-display);font-size:1.8rem;font-weight:700;color:var(--ac2);min-width:48px;text-align:center">8</div>
+      <button type="button" class="nb" id="cycle-plus" style="width:44px;height:44px;font-size:1.3rem">+</button>
+      <span class="mu" style="font-size:.85rem">дней</span>
+    </div>
+    <button type="button" class="auto-fill" id="auto-fill-cycle">Заполнить календарь по циклу на 2 недели вперёд</button>
+    <p class="mu" style="font-size:.78rem;margin-top:8px">Тренировочные дни распределяются равномерно по всей длине цикла, между ними — дни отдыха.</p>
+  </div>
+  <div class="card" id="theme-card" style="margin-bottom:14px">
+    <div style="font-weight:600;margin-bottom:4px;color:var(--title);font-family:var(--font-display);font-size:1.15rem">Оформление</div>
+    <p class="mu" style="font-size:.84rem;margin-bottom:12px">Выбери тему и фон приложения.</p>
+    <div class="th-grid" id="theme-grid"></div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+<div style="font-weight:600;margin-bottom:6px;color:var(--title);font-family:var(--font-display);font-size:1.15rem">Данные</div>
+<p class="mu" style="font-size:.84rem;margin-bottom:6px">Все тренировки хранятся только на этом телефоне. Делай копию, чтобы ничего не потерять.</p>
+<p class="mu" id="backup-hint" style="text-align:center;font-size:.78rem;margin-top:14px"></p>
   <div class="fa">
     <button type="button" id="share-progress">Поделиться</button>
     <button type="button" id="export-data">Экспорт</button>
@@ -661,12 +699,15 @@ body::after{z-index:-1;background-image:var(--pattern);background-size:var(--pat
   </div>
 </div>
 </div>
+</div>
+
 <nav class="bnav">
   <button class="ni on" data-tab="today" type="button"><span class="i ic-today"></span>Сегодня</button>
   <button class="ni" data-tab="workout" type="button"><span class="i ic-wo"></span>Тренировка</button>
   <button class="ni" data-tab="calendar" type="button"><span class="i ic-cal"></span>Календарь</button>
   <button class="ni" data-tab="plan" type="button"><span class="i ic-plan"></span>План</button>
   <button class="ni" data-tab="stats" type="button"><span class="i ic-stats"></span>Статистика</button>
+  <button class="ni" data-tab="settings" type="button"><span class="i ic-set"></span>Настройки</button>
 </nav>
 
 <div class="wo-overlay" id="wo-overlay">
@@ -1217,6 +1258,7 @@ function setPhase(p){
   save();refreshPlanViews();
   toast("План "+(p==="B"?2:1)+": повторения обновлены");
 }
+var PIMG="legs";
 function rPhaseCard(){
   var box=document.getElementById("phase-card-body");if(!box)return;
   var ph=S.phase==="B"?"B":"A";
@@ -1226,10 +1268,12 @@ function rPhaseCard(){
    '<button type="button" class="seg-b'+(ph==="A"?" on":"")+'" data-phase="A" aria-pressed="'+(ph==="A")+'">План 1</button>'+
    '<button type="button" class="seg-b'+(ph==="B"?" on":"")+'" data-phase="B" aria-pressed="'+(ph==="B")+'">План 2</button></div>';
   h+='<p class="mu" style="font-size:.84rem;margin-bottom:10px">'+(ph==="A"?"Первые 1,5-2 месяца: базовые повторения.":"Следующие 1,5-2 месяца: те же подходы, другие повторения.")+'</p>';
-  h+='<img class="plan-img" id="plan-img" alt="Тренировочный план '+(ph==="A"?1:2)+'" src="'+PLAN_IMG[ph]+'"/>';
+  // Одна картинка за раз: ноги / верх A / верх B — чтобы вкладка не была бесконечной.
+  var pis=[["legs","Ноги",PLAN_IMG[ph]],["upA",tl("upper2"),UPPER_IMG.A[ph]],["upB",tl("upper"),UPPER_IMG.B[ph]]];
+  h+='<div class="seg pimg-seg" role="group" aria-label="Какой план показать">'+pis.map(function(x){return '<button type="button" class="seg-b'+(PIMG===x[0]?" on":"")+'" data-pimg="'+x[0]+'" aria-pressed="'+(PIMG===x[0])+'">'+esc(x[1])+'</button>'}).join("")+'</div>';
+  var cur=pis.filter(function(x){return x[0]===PIMG})[0]||pis[0];
+  h+='<img class="plan-img" id="plan-img" alt="'+esc(cur[1])+', план '+(ph==="A"?1:2)+'" src="'+cur[2]+'"/>';
   h+='<p class="mu" style="font-size:.76rem;margin:0 0 6px;text-align:center">Нажми на картинку, чтобы открыть крупно</p>';
-  h+='<p class="mu" style="font-size:.84rem;margin:14px 0 8px;font-weight:600">'+esc(tl("upper2"))+'</p><img class="plan-img" alt="'+esc(tl("upper2"))+'" src="'+UPPER_IMG.A[ph]+'"/>';
-  h+='<p class="mu" style="font-size:.84rem;margin:14px 0 8px;font-weight:600">'+esc(tl("upper"))+'</p><img class="plan-img" alt="'+esc(tl("upper"))+'" src="'+UPPER_IMG.B[ph]+'"/>';
   h+='<div class="dr"><span class="dl">Этот план начат</span><input type="date" id="phase-start" value="'+esc(S.phaseStart)+'" aria-label="Дата начала плана"/></div>';
   h+='<div class="dr"><span class="dl">Идёт '+Math.max(0,daysSince(S.phaseStart))+' дн. из '+PHASE_DAYS+'</span><span class="'+(phDue?"due":"")+'">'+(phDue?"Пора сменить план":"Смена плана: "+esc(fmtLong(nextPhase)))+'</span></div>';
   h+='<div class="dr"><span class="dl">Упражнения обновлены</span><input type="date" id="prog-start" value="'+esc(S.programStart)+'" aria-label="Дата обновления упражнений"/></div>';
@@ -1242,6 +1286,8 @@ function rPhaseCard(){
 }
 document.addEventListener("click",function(e){
   var t=e.target;if(!t||!t.closest)return;
+  var pi=t.closest("[data-pimg]");
+  if(pi){PIMG=pi.dataset.pimg;rPhaseCard();return}
   var ph=t.closest("[data-phase]");
   if(ph){if(ph.dataset.phase!==S.phase)setPhase(ph.dataset.phase);return}
   var rm=t.closest("[data-rm]");
@@ -1362,7 +1408,7 @@ function openWorkout(){
     var lr=swd?"":lastRepsFor(data.type, idx);
     var anyLogged=logs.some(function(l){return l&&(l.w||l.r||l.skipped)});
     h+='<div class="ex-block">';
-    h+='<div class="ex-block-title">'+(idx+1)+'. '+esc(exName(ex,data,idx))+(swd?' <span class="sw-badge">замена</span>':'')+'</div>';
+    h+='<div class="ex-block-title">'+nameHtml(exName(ex,data,idx),idx+1)+(swd?' <span class="sw-badge">замена</span>':'')+'</div>';
     h+='<div class="mu" style="font-size:.8rem;margin-bottom:8px;white-space:nowrap">План: '+esc(exSets(ex,data))+(lw?' · прошлый вес: '+esc(lw)+' кг':'')+'</div>';
     h+=exHintsHtml(data.type,idx,ex,data,ts);
     h+=anyLogged?infoBtn(ts,data.type,idx):swapBtn(ts,data.type,idx,swd);
@@ -1518,8 +1564,8 @@ function rWorkoutTab(){
       if(type==="upper")h+=weekBarHtml(weekFor(data),!data.done);
     }
     h+='<div class="btn-row">';
-    h+='<button type="button" class="btn" id="tab-start-wo">Начать тренировку</button>';
-    if(!data.done)h+='<button type="button" class="btn sec" id="tab-mark-done">Отметить выполненной без режима</button>';
+    h+='<button type="button" class="btn" id="tab-start-wo">Режим тренировки с таймером</button>';
+    if(!data.done)h+='<button type="button" class="btn sec" id="tab-mark-done">Отметить выполненной</button>';
     h+='</div>';
   }else if(type==="rest"){
     h+='<div class="empty-soft">Сегодня день отдыха.<br>Восстанавливайся — тренировка завтра.</div>';
@@ -1531,13 +1577,17 @@ function rWorkoutTab(){
   }
   h+='</div>';
   if(type&&type!=="rest"&&type!=="custom"&&S.plan[type]){
-    h+='<div class="card"><div style="font-weight:600;margin-bottom:10px;color:var(--title)">Упражнения</div>';
+    h+='<div class="card" style="padding:4px 16px"><div class="mu" style="font-size:.74rem;padding-top:10px">Быстрая запись: вес и повторы подставлены с прошлого раза</div>';
     S.plan[type].exercises.forEach(function(ex,idx){
       var logs=(data.logs&&data.logs[idx])?data.logs[idx]:[];
-      h+='<div style="padding:10px 0;border-bottom:1px solid var(--bd)">';
-      h+='<div style="font-weight:500">'+esc(exName(ex,data,idx))+'</div>';
-      h+='<div class="mu" style="font-size:.8rem;white-space:nowrap">'+esc(exSets(ex,data))+'</div>';
-      if(logs.length)h+='<div class="sl" style="margin-top:6px">'+logs.filter(function(l){return l}).map(function(l){return '<span>'+(l.w||"-")+' кг x '+(l.r||"-")+'</span>'}).join("")+'</div>';
+      var swd=isSwapped(data,idx),lw=swd?"":lastWeightFor(type,idx),lr=swd?"":lastRepsFor(type,idx);
+      h+='<div class="qx" data-i="'+idx+'">';
+      h+='<div class="qx-h"><div>'+nameHtml(exName(ex,data,idx),idx+1)+(swd?' <span class="sw-badge">замена</span>':'')+'</div><div class="qx-s">'+esc(exSets(ex,data))+'</div></div>';
+      if(lw||lr)h+='<div class="qx-prev">В прошлый раз: '+esc(lw||"-")+' кг × '+esc(lr||"-")+'</div>';
+      h+=exHintsHtml(type,idx,ex,data,ts);
+      h+='<div class="qx-log"><input type="number" inputmode="decimal" placeholder="кг" class="wi" aria-label="Вес, кг" value="'+esc(lw)+'"/><span class="x">×</span><input type="number" inputmode="numeric" placeholder="раз" class="ri" aria-label="Повторения" value="'+esc(lr)+'"/><button type="button" class="lb" data-i="'+idx+'" aria-label="Записать подход">+</button><button type="button" class="qx-undo" data-i="'+idx+'" aria-label="Удалить последний подход" title="Удалить последний подход">↶</button></div>';
+      h+='<div class="sl" id="wlg'+idx+'">'+logsHtml(logs)+'</div>';
+      h+='<details class="qx-more"><summary>ещё ▾</summary>'+swapBtn(ts,type,idx,swd)+'</details>';
       h+='</div>';
     });
     h+='</div>';
@@ -1555,6 +1605,32 @@ function rWorkoutTab(){
   };
   var g=document.getElementById("tab-go-today");
   if(g)g.onclick=function(){sw("today")};
+  box.querySelectorAll(".qx .lb").forEach(function(btn){
+    btn.onclick=function(){
+      var i=btn.dataset.i,row=btn.closest(".qx");
+      var w=row.querySelector(".wi").value,r=row.querySelector(".ri").value;
+      if(!w&&!r)return;
+      if(!S.calendar[ts])S.calendar[ts]={type:type,notes:"",done:false,logs:{}};
+      if(!S.calendar[ts].type)S.calendar[ts].type=type;
+      if(!S.calendar[ts].logs)S.calendar[ts].logs={};
+      if(!S.calendar[ts].logs[i])S.calendar[ts].logs[i]=[];
+      var swp=isSwapped(S.calendar[ts],i),prFlag=(!swp&&checkPR(type,+i,w));
+      S.calendar[ts].logs[i].push({w:w,r:r});
+      if(!swp)rememberSet(type,i,w,r);
+      save();
+      document.getElementById("wlg"+i).innerHTML=logsHtml(S.calendar[ts].logs[i]);
+      toast(prFlag?"Новый рекорд: "+fmtKg(numW(w))+" кг!":"Записано");
+    };
+  });
+  box.querySelectorAll(".qx .qx-undo").forEach(function(btn){
+    btn.onclick=function(){
+      var i=btn.dataset.i;
+      if(!S.calendar[ts]||!S.calendar[ts].logs||!S.calendar[ts].logs[i]||!S.calendar[ts].logs[i].length){toast("Нечего удалять");return}
+      S.calendar[ts].logs[i].pop();save();
+      document.getElementById("wlg"+i).innerHTML=logsHtml(S.calendar[ts].logs[i]);
+      toast("Удалено");
+    };
+  });
 }
 
 
@@ -1596,16 +1672,17 @@ h+='<p class="mu" style="margin-bottom:12px">Тип дня не назначен
 if(type&&type!=="rest"&&type!=="custom"){
 const plan=S.plan[type];
 if(plan&&plan.exercises.length){
-h+='<div class="card" style="padding:12px"><div style="font-weight:600;margin-bottom:8px">'+esc(plan.title)+(plan.approaches?" - "+esc(plan.approaches):"")+'</div>';
+h+='<div class="card" style="padding:14px"><div style="font-weight:600;margin-bottom:4px;color:var(--title)">'+esc(plan.title)+(plan.approaches?" · "+esc(plan.approaches):"")+'</div>';
 if(type==="upper")h+=weekBarHtml(weekFor(data),!data.done);
+var pr=countWorkoutProgress(type,data.logs||{});
+if(pr.done)h+='<p class="mu" style="font-size:.8rem">Записано '+pr.done+' из '+pr.total+' подходов</p>';
+h+='<div class="tl-list">';
 plan.exercises.forEach(function(ex,idx){
 const logs=(data.logs&&data.logs[idx])?data.logs[idx]:[];
-var sw0=isSwapped(data,idx);
-var lw=sw0?"":lastWeightFor(type,idx);
-var lr=sw0?"":lastRepsFor(type,idx);
-h+='<div class="ex"><div class="nm">'+esc(exName(ex,data,idx))+(sw0?' <span class="sw-badge">замена</span>':'')+'</div><div class="st">'+esc(exSets(ex,data))+'</div>'+exHintsHtml(type,idx,ex,data,ts)+swapBtn(ts,type,idx,sw0)+'<div class="elog"><label>Записать подход</label><input type="number" inputmode="decimal" placeholder="кг" class="wi" aria-label="Вес, кг" data-i="'+idx+'" value="'+esc(lw)+'"/><span class="x">x</span><input type="number" inputmode="numeric" placeholder="раз" class="ri" aria-label="Повторения" data-i="'+idx+'" value="'+esc(lr)+'"/><button type="button" class="lb" data-i="'+idx+'">+</button></div><div class="sl" id="lg'+idx+'">'+logs.filter(function(l){return l}).map(function(l){return '<span>'+(l.w||"-")+' кг x '+(l.r||"-")+'</span>'}).join("")+'</div><button type="button" class="undo-btn lg-undo" data-i="'+idx+'">Удалить последний подход</button></div>';
+var lh=logsHtml(logs);
+h+='<div class="tl-row"><div>'+nameHtml(exName(ex,data,idx))+(isSwapped(data,idx)?' <span class="sw-badge">замена</span>':'')+(lh?'<div class="sl">'+lh+'</div>':'')+'</div><div class="st2">'+esc(exSets(ex,data))+'</div></div>';
 });
-h+='</div>';
+h+='</div></div>';
 }
 }else if(type==="rest"){
 h+='<div class="card"><p class="mu">День отдыха</p></div>';
@@ -1614,7 +1691,7 @@ h+='<div class="card"><p class="mu">Свой день - в заметках</p><
 }
 if(data.notes)h+='<div class="card"><div class="mu" style="font-size:.8rem;margin-bottom:4px">Заметки</div>'+esc(data.notes)+'</div>';
 h+='<div class="btn-row">';
-if(type&&type!=="rest"&&type!=="custom")h+='<button class="btn" id="start-wo" type="button">Начать тренировку</button>';
+if(type&&type!=="rest"&&type!=="custom")h+='<button class="btn" id="start-wo" type="button">'+(data.done?"Открыть тренировку":"К тренировке")+'</button>';
 h+='<button class="btn '+(data.done?"ok":"")+'" id="tdone" type="button">'+(data.done?"Выполнено (снять)":"Отметить выполненной")+'</button><button class="btn sec" id="gocal" type="button">Открыть в календаре</button></div>';
 box.innerHTML=h;
 const sc=document.getElementById("startc");
@@ -1656,7 +1733,7 @@ document.getElementById("gocal").onclick=function(){sw("calendar");SD=ts;rCal();
 var hintOk=document.getElementById("hint-ok");
 if(hintOk)hintOk.onclick=function(){S.hintDismissed=true;save();rToday()};
 var swo=document.getElementById("start-wo");
-if(swo)swo.onclick=function(){openWorkout()};
+if(swo)swo.onclick=function(){sw("workout")};
 document.querySelectorAll(".lg-undo").forEach(function(b){
 b.onclick=function(){
 var i=b.dataset.i;
@@ -1737,7 +1814,7 @@ p.exercises.forEach(function(ex,idx){
 const logs=(data.logs&&data.logs[idx])?data.logs[idx]:[];
 const sw0=isSwapped(data,idx);
 const lw=sw0?"":lastWeightFor(ct,idx),lr=sw0?"":lastRepsFor(ct,idx);
-h+='<div class="ex"><div class="nm">'+esc(exName(ex,data,idx))+(sw0?' <span class="sw-badge">замена</span>':'')+'</div><div class="st">'+esc(exSets(ex,data))+'</div>'+swapBtn(ds,ct,idx,sw0)+'<div class="elog"><label>Записать подход</label><input type="number" inputmode="decimal" placeholder="кг" class="wi" aria-label="Вес, кг" data-i="'+idx+'" value="'+esc(lw)+'"/><span class="x">x</span><input type="number" inputmode="numeric" placeholder="раз" class="ri" aria-label="Повторения" data-i="'+idx+'" value="'+esc(lr)+'"/><button type="button" class="lb cal-log" data-i="'+idx+'">+</button></div><div class="sl" id="clg'+idx+'">'+logs.filter(function(l){return l}).map(function(l){return '<span>'+(l.w||"-")+' кг x '+(l.r||"-")+'</span>'}).join("")+'</div></div>';
+h+='<div class="ex"><div class="nm">'+nameHtml(exName(ex,data,idx))+(sw0?' <span class="sw-badge">замена</span>':'')+'</div><div class="st">'+esc(exSets(ex,data))+'</div>'+swapBtn(ds,ct,idx,sw0)+'<div class="elog"><label>Записать подход</label><input type="number" inputmode="decimal" placeholder="кг" class="wi" aria-label="Вес, кг" data-i="'+idx+'" value="'+esc(lw)+'"/><span class="x">x</span><input type="number" inputmode="numeric" placeholder="раз" class="ri" aria-label="Повторения" data-i="'+idx+'" value="'+esc(lr)+'"/><button type="button" class="lb cal-log" data-i="'+idx+'">+</button></div><div class="sl" id="clg'+idx+'">'+logs.filter(function(l){return l}).map(function(l){return '<span>'+(l.w||"-")+' кг x '+(l.r||"-")+'</span>'}).join("")+'</div></div>';
 });
 eb.innerHTML=h;
 document.querySelectorAll(".cal-log").forEach(function(b){
@@ -1766,14 +1843,16 @@ if(data.done){mb.textContent="Выполнено (снять)";mb.classList.add(
 else{mb.textContent="Отметить выполненной";mb.classList.remove("ok")}
 }
 
+var PLAN_OPEN={};
 function rPlan(){
 const g=document.getElementById("plan-grid");g.innerHTML="";
-const pn=document.createElement("p");pn.className="mu";pn.style.cssText="font-size:.82rem;margin:0 2px 10px";pn.textContent="Повторения в карточках ниже - для "+(S.phase==="B"?"Плана 2":"Плана 1")+".";g.appendChild(pn);
+const pn=document.createElement("p");pn.className="mu";pn.style.cssText="font-size:.82rem;margin:0 2px 10px";pn.textContent="Редактор плана: нажми на день, чтобы открыть. Повторения здесь — для "+(S.phase==="B"?"Плана 2":"Плана 1")+".";g.appendChild(pn);
 ["1","2","3","upper2","upper","rest"].forEach(function(dk){
 const p=S.plan[dk];if(!p)return;
-const card=document.createElement("div");card.className="pd";
+const card=document.createElement("div");card.className="pd"+(PLAN_OPEN[dk]?" open":"");
 const hc=tc(dk);
-card.innerHTML='<div class="ph '+hc+'"><span>'+esc(p.title)+'</span><span style="font-weight:500;font-size:.85rem;opacity:.9">'+esc(p.approaches||"")+'</span></div><div class="pb" data-d="'+dk+'"></div>';
+card.innerHTML='<button type="button" class="ph '+hc+'" aria-expanded="'+(!!PLAN_OPEN[dk])+'"><span>'+esc(p.title)+'</span><span style="font-weight:500;font-size:.85rem;opacity:.9">'+esc(p.approaches||"")+' <span class="pchev">▾</span></span></button><div class="pb" data-d="'+dk+'"></div>';
+card.querySelector(".ph").onclick=function(){PLAN_OPEN[dk]=!PLAN_OPEN[dk];card.classList.toggle("open",!!PLAN_OPEN[dk]);this.setAttribute("aria-expanded",!!PLAN_OPEN[dk])};
 const body=card.querySelector(".pb");
 if(dk==="upper"){
 const wkb=document.createElement("div");wkb.innerHTML=weekBarHtml(S.upperWeek||1,true);body.appendChild(wkb.firstChild);
@@ -2009,7 +2088,8 @@ if(n!=="calendar")hideDetSilently();
 if(n==="today")rToday();
 if(n==="workout")rWorkoutTab();
 if(n==="calendar")rCal();
-if(n==="plan"){rPlan();rPhaseCard();rSchedCard();rIcsCard();updateCycleDisplay()}
+if(n==="plan"){rPlan();rPhaseCard()}
+if(n==="settings"){rSchedCard();rIcsCard();updateCycleDisplay();rThemes();if(typeof renderBackupHint==="function")renderBackupHint()}
 if(n==="stats")rStats();
 }
 document.querySelectorAll(".ni").forEach(function(n){n.onclick=function(){sw(n.dataset.tab)}});
@@ -2270,6 +2350,24 @@ function numW(v){var w=parseFloat(String(v==null?"":v).replace(",","."));return 
 function fmtKg(x){return String(Math.round(x*100)/100).replace(".",",")}
 function fmtInt(x){return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0")}
 function exName(ex,data,idx){return (data&&data.swaps&&data.swaps[idx])||ex.name}
+// Делит длинное название на короткое (жирным) и пояснение (мелко серым).
+// «правой +1 подход» выносится отдельной розовой плашкой.
+function nameParts(n){
+  n=String(n||"");
+  var right=/правой\s*\+1/i.test(n),i=n.indexOf("(");
+  var main=(i>=0?n.slice(0,i):n).trim(),note=i>=0?n.slice(i+1).replace(/\)\s*$/,"").trim():"";
+  note=note.replace(/\s*·?\s*правой\s*\+1\s*подход\s*/i,"").trim();
+  var c=main.indexOf(", ");
+  if(c>0){note=main.slice(c+2).trim()+(note?" · "+note:"");main=main.slice(0,c).trim()}
+  return {main:main,note:note,right:right};
+}
+function nameHtml(n,num){
+  var p=nameParts(n);
+  return '<span class="xn">'+(num?'<span class="xnum">'+num+'</span>':'')+esc(p.main)+(p.right?' <span class="rp">правой +1</span>':'')+'</span>'+(p.note?'<span class="xs">'+esc(p.note)+'</span>':'');
+}
+function logsHtml(logs){
+  return (logs||[]).filter(function(l){return l&&!l.skipped&&(l.w||l.r)}).map(function(l){return '<span>'+(l.w||"-")+' × '+(l.r||"-")+'</span>'}).join("");
+}
 function isSwapped(data,idx){return !!(data&&data.swaps&&data.swaps[idx])}
 function dShort(ds){return pd(ds).toLocaleDateString("ru-RU",{day:"numeric",month:"short"})}
 function hasLogs(d){
