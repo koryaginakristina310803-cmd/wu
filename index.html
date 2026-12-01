@@ -1376,6 +1376,13 @@ function exSets(ex,data){
   var ph=(data&&data.phase)||S.phase||"A";
   return (ph==="B"&&ex&&ex.setsB)?ex.setsB:((ex&&ex.sets)||"");
 }
+// Для «Верха B» повторы зависят от выбранной недели: в поле «раз» подставляем
+// цель этой недели (если это число), а не повторы с прошлого раза.
+function weekTargetReps(ex,data){
+  if(!ex||!ex.reps||ex.setsRange==null)return "";
+  var r=String(repsFor(ex,(data&&data.phase)||S.phase)[weekFor(data)-1]||"").trim();
+  return /^\d+$/.test(r)?r:"";
+}
 function repsFor(ex,ph){return (ph==="B"&&ex.repsB)?ex.repsB:(ex.reps||[])}
 function phaseSets(ex){return (S.phase==="B"&&ex.setsB)?ex.setsB:(ex.sets||"")}
 function weekBarHtml(wk,interactive){
@@ -1461,7 +1468,7 @@ function openWorkout(){
     var logs=S.calendar[ts].logs[String(idx)]||S.calendar[ts].logs[idx]||[];
     var swd=isSwapped(data,idx);
     var lw=swd?"":lastWeightFor(data.type, idx);
-    var lr=swd?"":lastRepsFor(data.type, idx);
+    var lr=swd?"":(weekTargetReps(ex,data)||lastRepsFor(data.type, idx));
     var anyLogged=logs.some(function(l){return l&&(l.w||l.r||l.skipped)});
     h+='<div class="ex-block">';
     h+='<div class="ex-block-title">'+nameHtml(exName(ex,data,idx),idx+1)+(swd?' <span class="sw-badge">замена</span>':'')+'</div>';
@@ -1475,7 +1482,7 @@ function openWorkout(){
       if(isNext)activeFound=true;
       var dimClass=(!hasDone&&!isNext)?" dim":"";
       h+='<div class="ap-row'+(hasDone?" done":"")+(isNext?" active":"")+dimClass+'" id="ap-'+idx+'-'+s+'" data-ex="'+idx+'" data-set="'+s+'">';
-      var sd=slots?slots[s]:"",lwS=sd?lastWeightFor(data.type,idx,sd):lw,lrS=sd?lastRepsFor(data.type,idx,sd):lr;
+      var sd=slots?slots[s]:"",lwS=sd?lastWeightFor(data.type,idx,sd):lw,lrS=sd?(weekTargetReps(ex,data)||lastRepsFor(data.type,idx,sd)):lr;
       var apT=sd?('<span class="sdl sd-'+sd+'">'+sideShort(sd)+'</span> Подход '+(slots.slice(0,s+1).filter(function(x){return x===sd}).length)+' · '+sideName(sd)+(s===slots.length-1&&sd==="R"&&slots.length%2?' (+1)':'')):('Подход '+(s+1)+' из '+nSets);
       h+='<div class="ap-head"><div class="ap-title">'+apT+'</div><div class="ap-meta">'+(lwS?lwS+' кг':'цель')+'</div></div>';
       if(hasDone){
@@ -1640,6 +1647,7 @@ function rWorkoutTab(){
     S.plan[type].exercises.forEach(function(ex,idx){
       var logs=(data.logs&&data.logs[idx])?data.logs[idx]:[];
       var swd=isSwapped(data,idx),lw=swd?"":lastWeightFor(type,idx),lr=swd?"":lastRepsFor(type,idx);
+      var wt=swd?"":weekTargetReps(ex,data);if(wt)lr=wt;
       h+='<div class="qx" data-i="'+idx+'">';
       h+='<div class="qx-h"><div>'+nameHtml(exName(ex,data,idx),idx+1)+(swd?' <span class="sw-badge">замена</span>':'')+'</div><div class="qx-s">'+esc(exSets(ex,data))+'</div></div>';
       var sided=!swd&&isSided(ex);
@@ -1649,7 +1657,7 @@ function rWorkoutTab(){
       }else if(lw||lr)h+='<div class="qx-prev">В прошлый раз: '+esc(lw||"-")+' кг × '+esc(lr||"-")+'</div>';
       h+=exHintsHtml(type,idx,ex,data,ts);
       (sided?["R","L"]:[""]).forEach(function(sd,k){
-        var w0=sd?lastWeightFor(type,idx,sd):lw,r0=sd?lastRepsFor(type,idx,sd):lr;
+        var w0=sd?lastWeightFor(type,idx,sd):lw,r0=wt||(sd?lastRepsFor(type,idx,sd):lr);
         h+='<div class="qx-log">'+(sd?'<span class="sdl sd-'+sd+'" title="'+sideName(sd)+'">'+sideShort(sd)+'</span>':'')+'<input type="number" inputmode="decimal" placeholder="кг" class="wi" aria-label="Вес, кг'+(sd?', '+sideName(sd):'')+'" value="'+esc(w0)+'"/><span class="x">×</span><input type="number" inputmode="numeric" placeholder="раз" class="ri" aria-label="Повторения'+(sd?', '+sideName(sd):'')+'" value="'+esc(r0)+'"/><button type="button" class="lb" data-i="'+idx+'" data-side="'+sd+'" aria-label="Записать подход'+(sd?', '+sideName(sd):'')+'">+</button>'+(k===0?'<button type="button" class="qx-undo" data-i="'+idx+'" aria-label="Удалить последний подход" title="Удалить последний подход">↶</button>':'')+'</div>';
       });
       h+='<div class="sl" id="wlg'+idx+'">'+logsHtml(logs)+'</div>';
