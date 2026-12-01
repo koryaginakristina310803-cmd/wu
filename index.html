@@ -461,6 +461,7 @@ html[data-theme="marble"]{--bg:#F6F5F8;--bg2:#ECEAF0;--card:#FFFFFF;--c2:#E2DFE8
 .phv-cap{color:#fff;font-size:.9rem;margin:10px 0}
 .hints{margin:-4px 0 8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .rec{display:inline-block;background:var(--ac-soft);color:var(--ac2);border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:600}
+.wh2{background:var(--bg2)!important;border-color:var(--bd)!important;color:var(--mu)!important}
 .wh{background:rgba(143,184,154,.18);border:1px solid var(--ok);color:var(--tx);border-radius:12px;padding:8px 10px;font-size:.8rem;line-height:1.4}
 .swap-btn{background:0;border:0;color:var(--mu);font-size:.74rem;text-decoration:underline;cursor:pointer;padding:2px 0 8px;font-family:var(--font-body)}
 .pimg-seg{margin-top:-2px}
@@ -483,6 +484,8 @@ html[data-theme="marble"]{--bg:#F6F5F8;--bg2:#ECEAF0;--card:#FFFFFF;--c2:#E2DFE8
 .lr-bar{display:flex;border-radius:10px;overflow:hidden;font-size:.72rem;font-weight:700;height:26px}
 .lr-bar span{display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden;min-width:56px}
 .lr-r{background:#D86A9B;color:#fff}.lr-l{background:var(--ac-soft);color:var(--ac2);justify-content:flex-end}
+.short-note{background:var(--ac-soft);border-radius:12px;padding:10px 12px;font-size:.82rem;margin:10px 0 4px;line-height:1.45}
+.linkbtn{background:0;border:0;color:var(--ac2);text-decoration:underline;font:inherit;cursor:pointer;padding:0;margin-left:4px}
 .qx{border-bottom:1px solid var(--bd);padding:12px 0}
 .qx:last-child{border-bottom:0}
 .qx-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
@@ -1425,10 +1428,14 @@ function parseSetsCount(setsStr){
   if(m2)return Math.max(1,Math.min(10,parseInt(m2[1],10)));
   return 3;
 }
-function countWorkoutProgress(type, logs){
+// Короткая версия тренировки: только первые 2 упражнения (самые важные).
+var SHORT_N=2;
+function exVisible(data,idx){return !(data&&data.short)||idx<SHORT_N}
+function countWorkoutProgress(type, logs, data){
   var plan=S.plan[type];if(!plan)return {done:0,total:0};
   var total=0,done=0;
   plan.exercises.forEach(function(ex,idx){
+    if(!exVisible(data,idx))return;
     var sl=sideSlots(ex),n=sl?sl.length:parseSetsCount(exSets(ex));total+=n;
     var arr=(logs&&(logs[String(idx)]||logs[idx]))||[];
     for(var i=0;i<n;i++){if(arr[i]&&(arr[i].w||arr[i].r||arr[i].done||arr[i].skipped))done++}
@@ -1454,7 +1461,7 @@ function openWorkout(){
   if(!S.calendar[ts].logs)S.calendar[ts].logs={};
   requestWake();
   rWoOpts();
-  var prog=countWorkoutProgress(data.type, S.calendar[ts].logs);
+  var prog=countWorkoutProgress(data.type, S.calendar[ts].logs,S.calendar[ts]);
   var progEl=document.getElementById("wo-progress");
   if(progEl)progEl.innerHTML='Прогресс: <strong>'+prog.done+'</strong> из <strong>'+prog.total+'</strong> подходов';
   var wkEl=document.getElementById("wo-week");
@@ -1463,6 +1470,7 @@ function openWorkout(){
   var h="";
   var activeFound=false;
   plan.exercises.forEach(function(ex,idx){
+    if(!exVisible(data,idx))return;
     var slots=isSwapped(data,idx)?null:sideSlots(ex,data);
     var nSets=slots?slots.length:parseSetsCount(exSets(ex));
     var logs=S.calendar[ts].logs[String(idx)]||S.calendar[ts].logs[idx]||[];
@@ -1555,7 +1563,7 @@ function openWorkout(){
       S.calendar[ts].logs[key]=arr;
       if(!swp)rememberSet(data.type, ex, w, r, sd);
       save();
-      var pg=countWorkoutProgress(data.type,S.calendar[ts].logs);
+      var pg=countWorkoutProgress(data.type,S.calendar[ts].logs,S.calendar[ts]);
       if(S.autoRest!==false&&pg.done<pg.total)startRestTimer(S.restSec||120);
       toast(prFlag?"Новый рекорд: "+fmtKg(numW(w))+" кг!":"Подход завершён");
       openWorkout();
@@ -1632,6 +1640,7 @@ function rWorkoutTab(){
     h+='<div class="btn-row">';
     h+='<button type="button" class="btn" id="tab-start-wo">Режим тренировки с таймером</button>';
     if(!data.done)h+='<button type="button" class="btn sec" id="tab-mark-done">Отметить выполненной</button>';
+    if(!data.done&&!data.short&&S.plan[type].exercises.length>SHORT_N)h+='<button type="button" class="btn sec" id="short-on">Нет сил? Короткая версия ('+SHORT_N+' упражнения)</button>';
     h+='</div>';
   }else if(type==="rest"){
     h+='<div class="empty-soft">Сегодня день отдыха.<br>Восстанавливайся — тренировка завтра.</div>';
@@ -1644,7 +1653,9 @@ function rWorkoutTab(){
   h+='</div>';
   if(type&&type!=="rest"&&type!=="custom"&&S.plan[type]){
     h+='<div class="card" style="padding:4px 16px"><div class="mu" style="font-size:.74rem;padding-top:10px">Быстрая запись: вес и повторы подставлены с прошлого раза</div>';
+    if(data.short)h+='<div class="short-note">Короткая версия — только '+SHORT_N+' главных упражнения. Лучше так, чем пропустить 💪 <button type="button" class="linkbtn" id="short-off">Вернуть полную</button></div>';
     S.plan[type].exercises.forEach(function(ex,idx){
+      if(!exVisible(data,idx))return;
       var logs=(data.logs&&data.logs[idx])?data.logs[idx]:[];
       var swd=isSwapped(data,idx),lw=swd?"":lastWeightFor(type,idx),lr=swd?"":lastRepsFor(type,idx);
       var wt=swd?"":weekTargetReps(ex,data);if(wt)lr=wt;
@@ -1679,6 +1690,14 @@ function rWorkoutTab(){
   };
   var g=document.getElementById("tab-go-today");
   if(g)g.onclick=function(){sw("today")};
+  var so=document.getElementById("short-on"),sf=document.getElementById("short-off");
+  function setShort(v){
+    if(!S.calendar[ts])S.calendar[ts]={type:type,notes:"",done:false,logs:{}};
+    if(v)S.calendar[ts].short=true;else delete S.calendar[ts].short;
+    save();rWorkoutTab();rToday();toast(v?"Короткая версия: только главное":"Полная тренировка");
+  }
+  if(so)so.onclick=function(){setShort(true)};
+  if(sf)sf.onclick=function(){setShort(false)};
   box.querySelectorAll(".qx .lb").forEach(function(btn){
     btn.onclick=function(){
       var i=btn.dataset.i,row=btn.closest(".qx-log"),sd=btn.dataset.side||"";
@@ -1748,10 +1767,12 @@ const plan=S.plan[type];
 if(plan&&plan.exercises.length){
 h+='<div class="card" style="padding:14px"><div style="font-weight:600;margin-bottom:4px;color:var(--title)">'+esc(plan.title)+(plan.approaches?" · "+esc(plan.approaches):"")+'</div>';
 if(type==="upper")h+=weekBarHtml(weekFor(data),!data.done);
-var pr=countWorkoutProgress(type,data.logs||{});
+var pr=countWorkoutProgress(type,data.logs||{},data);
 if(pr.done)h+='<p class="mu" style="font-size:.8rem">Записано '+pr.done+' из '+pr.total+' подходов</p>';
 h+='<div class="tl-list">';
+if(data.short)h+='<p class="mu" style="font-size:.8rem;margin:2px 0 0">Короткая версия: только '+SHORT_N+' главных упражнения</p>';
 plan.exercises.forEach(function(ex,idx){
+if(!exVisible(data,idx))return;
 const logs=(data.logs&&data.logs[idx])?data.logs[idx]:[];
 var lh=logsHtml(logs);
 h+='<div class="tl-row"><div>'+nameHtml(exName(ex,data,idx))+(isSwapped(data,idx)?' <span class="sw-badge">замена</span>':'')+(lh?'<div class="sl">'+lh+'</div>':'')+'</div><div class="st2">'+esc(exSets(ex,data))+'</div></div>';
@@ -1839,7 +1860,7 @@ if(data&&data.type){
 var cl=tc(data.type);
 var label=tl(data.type);if(data.skipped)label+=" \u21b7";
 if(data.done&&data.type!=="rest"&&data.type!=="custom"){
-var pr=countWorkoutProgress(data.type, data.logs||{});
+var pr=countWorkoutProgress(data.type, data.logs||{},data);
 if(pr.total>0)label+=" · "+pr.done+"/"+pr.total;
 }
 tags+='<span class="bg '+cl+'">'+esc(label)+'</span>';
@@ -2416,7 +2437,7 @@ if(!S.log.find(function(l){return l.date===ts}))S.log.push({date:ts,type:S.calen
 var wkMsg=upperWeekDone(ts,true);
 save();
 var type=S.calendar[ts].type;
-var prog=countWorkoutProgress(type, S.calendar[ts].logs);
+var prog=countWorkoutProgress(type, S.calendar[ts].logs,S.calendar[ts]);
 var list=document.getElementById("wo-list");
 var sum=document.getElementById("wo-summary");
 var progEl=document.getElementById("wo-progress");
@@ -2539,36 +2560,36 @@ function targetReps(ex,day){
   var m=s.match(/[xх×]\s*(\d+)(?:\s*[-–]\s*(\d+))?/i);
   return m?parseInt(m[2]||m[1],10):0;
 }
+// Двойная прогрессия: работаем с одним весом, пока во всех подходах не сделаем
+// верхнюю границу повторов (в «3 x 8-10» это 3 по 10). Сделала — пора добавлять вес.
+// Возвращает {go:true,text} — пора добавлять, {go:false,text} — добирай повторы.
 function weightHint(type,idx,ex,todayData,ts){
-  if(isSwapped(todayData,idx))return "";
-  var exo0=(S.plan[type]&&S.plan[type].exercises||[])[idx];
-  var ses=exSessions(type,idx,ts,(exo0&&isSided(exo0))?"R":"");
-  if(ses.length<2)return "";
-  var last2=ses.slice(-2),W=null,ok=true;
-  last2.forEach(function(s){
-    if(!ok)return;
-    var top=0;s.sets.forEach(function(x){if(x.w>top)top=x.w});
-    if(!(top>0)){ok=false;return}
-    var tgt=targetReps(ex,s.day),n=parseSetsCount(exSets(ex,s.day));
-    var atTop=s.sets.filter(function(x){return x.w>=top-1e-9});
-    if(!tgt||atTop.length<n){ok=false;return}
-    if(!atTop.every(function(x){return x.r>=tgt})){ok=false;return}
-    if(W===null)W=top;else if(Math.abs(W-top)>1e-9)ok=false;
-  });
-  if(!ok||!W)return "";
-  var td=0;
-  var logs=todayData&&todayData.logs&&(todayData.logs[String(idx)]||todayData.logs[idx]);
-  (logs||[]).forEach(function(s){if(s&&numW(s.w)>td)td=numW(s.w)});
-  if(td>W+1e-9)return "";
-  var step=W>=20?2.5:1;
-  return "Две тренировки подряд ты закрыла все повторы с весом "+fmtKg(W)+" кг. Можно попробовать "+fmtKg(W+step)+" кг.";
+  if(isSwapped(todayData,idx))return null;
+  var sided=isSided(ex),ses=exSessions(type,idx,ts,sided?"R":"");
+  if(!ses.length)return null;
+  var last=ses[ses.length-1],top=0;
+  last.sets.forEach(function(x){if((!sided||x.s!=="L")&&x.w>top)top=x.w});
+  if(!(top>0))return null;
+  var tgt=targetReps(ex,last.day),n=parseSetsCount(exSets(ex,last.day));
+  if(!tgt)return null;
+  var atTop=last.sets.filter(function(x){return (!sided||x.s!=="L")&&x.w>=top-1e-9});
+  var td=0,logs=todayData&&todayData.logs&&(todayData.logs[String(idx)]||todayData.logs[idx]);
+  (logs||[]).forEach(function(x){if(x&&numW(x.w)>td)td=numW(x.w)});
+  var step=top>=100?5:(top>=20?2.5:1),side=sided?" (правая)":"";
+  if(atTop.length>=n&&atTop.slice(0,n).every(function(x){return x.r>=tgt})){
+    if(td>top+1e-9)return null;
+    return {go:true,text:"В прошлый раз все "+n+" подх. по "+tgt+" с "+fmtKg(top)+" кг"+side+" — пора "+fmtKg(top+step)+" кг 💪"};
+  }
+  var reps=atTop.slice(0,Math.max(n,atTop.length)).map(function(x){return x.r||0});
+  while(reps.length<n)reps.push(0);
+  return {go:false,text:"Цель "+n+"×"+tgt+" с "+fmtKg(top)+" кг"+side+". В прошлый раз: "+reps.slice(0,n).join(", ")+". Добери повторы — потом +"+fmtKg(step)+" кг"};
 }
 function exHintsHtml(type,idx,ex,data,ts){
   if(isSwapped(data,idx))return "";
   var h="",rec=maxWeightFor(type,idx);
   if(rec>0)h+='<span class="rec">Рекорд: '+esc(fmtKg(rec))+' кг</span>';
   var wh=weightHint(type,idx,ex,data,ts);
-  if(wh)h+='<div class="wh">'+esc(wh)+'</div>';
+  if(wh)h+='<div class="wh'+(wh.go?"":" wh2")+'">'+esc(wh.text)+'</div>';
   return h?'<div class="hints">'+h+'</div>':"";
 }
 
@@ -3048,7 +3069,7 @@ function findMissed(){
 function missedHtml(){
   var m=findMissed();if(!m)return "";
   var when=m.ago===1?"вчера":dShort(m.ds);
-  return '<div class="rm"><div class="rm-t">Пропущена тренировка «'+esc(tl(m.type))+'»</div><p>'+esc(when.charAt(0).toUpperCase()+when.slice(1))+' она не была отмечена. Можно перенести её на сегодня — если сегодня тоже тренировка, та сдвинется на ближайший день отдыха.</p><div class="rm-b"><button type="button" class="btn" data-ft="missed-today" data-ds="'+esc(m.ds)+'">Сделать сегодня</button><button type="button" class="btn sec" data-ft="missed-skip" data-ds="'+esc(m.ds)+'">Пропустить</button></div></div>';
+  return '<div class="rm"><div class="rm-t">Пропущена тренировка «'+esc(tl(m.type))+'»</div><p>'+esc(when.charAt(0).toUpperCase()+when.slice(1))+' она не была отмечена. Можно перенести её на сегодня — если сегодня тоже тренировка, та сдвинется на ближайший день отдыха.</p><div class="rm-b"><button type="button" class="btn" data-ft="missed-today" data-ds="'+esc(m.ds)+'">Сделать сегодня</button><button type="button" class="btn sec" data-ft="missed-short" data-ds="'+esc(m.ds)+'">Сегодня, но коротко</button><button type="button" class="btn sec" data-ft="missed-skip" data-ds="'+esc(m.ds)+'">Пропустить</button></div></div>';
 }
 function moveMissedToToday(ds){
   var m=S.calendar[ds];if(!m||!isWorkoutType(m.type))return;
@@ -3675,6 +3696,7 @@ document.addEventListener("click",function(e){
     save();rToday();rCal();toast(n?"Обновлено дней: "+n:"Всё уже по расписанию");
   }
   else if(a==="missed-today")moveMissedToToday(b.dataset.ds);
+  else if(a==="missed-short"){moveMissedToToday(b.dataset.ds);var tt=S.calendar[todayS()];if(tt&&tt.movedFrom!==false&&isWorkoutType(tt.type)&&!tt.done&&!hasLogs(tt)){tt.short=true;save();rToday()}}
   else if(a==="missed-skip"){var dd=S.calendar[b.dataset.ds];if(dd){dd.skipped=true;save();rToday();rCal();toast("Пропуск учтён")}}
 });
 document.addEventListener("change",function(e){
